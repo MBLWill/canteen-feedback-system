@@ -6,9 +6,6 @@ export function getAdminWorkbench() {
 }
 
 // AI 值班助理：读取缓存 / 重新整理。整理可能需要调用模型，单独放宽超时。
-export function getAdminAiInsight() {
-  return request.get('/admin/workbench/ai-insight', { timeout: 60000 })
-}
 
 export function refreshAdminAiInsight() {
   return request.post('/admin/workbench/ai-insight/refresh', null, { timeout: 60000 })

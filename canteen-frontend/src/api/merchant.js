@@ -1,9 +1,6 @@
 import request from './request'
 
 // 商家待办
-export function listTodos() {
-  return request.get('/merchant/todos')
-}
 
 // 商家待办聚合（新订单/退款/客服消息/评价 + 整改/差评）
 export function listTodoSummary() {
@@ -40,12 +37,4 @@ export function sendMessage(data) {
 
 export function listMyMessages() {
   return request.get('/merchant/messages')
-}
-
-export function listAllMessages(params) {
-  return request.get('/merchant/messages/all', { params })
-}
-
-export function replyMessage(id, data) {
-  return request.post(`/merchant/messages/${id}/reply`, data)
 }

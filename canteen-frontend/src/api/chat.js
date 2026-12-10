@@ -151,14 +151,6 @@ export function rateChat(logId, helpful) {
   return request.put(`/chat/${logId}/feedback`, null, { params: { helpful } })
 }
 
-export function getChatLogs(params) {
-  return request.get('/chat/logs', { params })
-}
-
-export function getChatStats() {
-  return request.get('/chat/logs/stats')
-}
-
 export function getChatMissTop(limit = 10) {
   return request.get('/chat/logs/miss', { params: { limit } })
 }
@@ -176,17 +168,10 @@ export function getChatSessionMessages(id) {
 }
 
 /** 新建会话 */
-export function createChatSession() {
-  return request.post('/chat/sessions')
-}
 
 /** 删除会话（连带消息） */
 export function deleteChatSession(id) {
   return request.delete(`/chat/sessions/${id}`)
-}
-
-export function getFaqs(params) {
-  return request.get('/faqs', { params })
 }
 
 export function createFaq(data) {

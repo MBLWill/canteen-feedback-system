@@ -9,14 +9,6 @@ export function getRechargeStatus(payNo) {
   return request.get('/balance/recharge/status', { params: { payNo } })
 }
 
-export function mockRechargeSuccess(payNo) {
-  return request.post(`/balance/recharge/${payNo}/mock-success`)
-}
-
-export function listRecharges() {
-  return request.get('/balance/records')
-}
-
 // 账户明细（充值/消费/退款流水）
 export function listTransactions(limit) {
   return request.get('/balance/transactions', { params: { limit } })

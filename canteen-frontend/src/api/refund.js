@@ -5,10 +5,6 @@ export function applyRefund(orderId, reason, itemIds) {
   return request.post(`/orders/${orderId}/refund`, { reason, itemIds })
 }
 
-export function myRefunds() {
-  return request.get('/my/refunds')
-}
-
 // 商家
 export function merchantRefunds(status) {
   return request.get('/merchant/refunds', { params: { status } })

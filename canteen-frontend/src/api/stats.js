@@ -25,15 +25,8 @@ export function getRatingTrend(days = 7) {
   return request.get('/stats/rating-trend', { params: { days } })
 }
 
-export function getDishScatter(limit = 0) {
-  return request.get('/stats/dish-scatter', { params: { limit } })
-}
-
 export function getStallScatter() {
   return request.get('/stats/stall-scatter')
 }
 
 /** 数据看板聚合数据（管理端数据看板页使用，仅管理员） */
-export function getDashboard(days = 30) {
-  return request.get('/stats/dashboard', { params: { days } })
-}

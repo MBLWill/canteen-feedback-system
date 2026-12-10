@@ -1,9 +1,6 @@
 import request from './request'
 
 // 管理员向某档口商家发 AI 生成的提醒
-export function merchantNotify(stallId, topic) {
-  return request.post('/admin/ai/merchant-notify', null, { params: { stallId, topic } })
-}
 
 // 管理员 AI 生成公告文案（标题 + 正文）
 export function noticeGenerate(topic) {

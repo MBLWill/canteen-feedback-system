@@ -140,19 +140,8 @@ export function addQuickReply(data) {
   return request.post('/customer-service/quick-replies', data)
 }
 
-export function updateQuickReply(id, data) {
-  return request.put(`/customer-service/quick-replies/${id}`, data)
-}
-
 export function deleteQuickReply(id) {
   return request.delete(`/customer-service/quick-replies/${id}`)
 }
 
 // 管理员质检
-export function adminListSessions(params) {
-  return request.get('/admin/customer-service/sessions', { params })
-}
-
-export function adminCsStats() {
-  return request.get('/admin/customer-service/stats')
-}
