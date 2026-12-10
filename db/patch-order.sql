@@ -43,6 +43,11 @@ CREATE TABLE IF NOT EXISTS dining_order (
     remark       VARCHAR(200)  NULL COMMENT '备注：口味、忌口等',
     total_amount DECIMAL(10,2) NOT NULL DEFAULT 0 COMMENT '订单总金额',
     status       VARCHAR(20)   NOT NULL DEFAULT 'PENDING' COMMENT '状态：PENDING-待取餐 DONE-已完成 CANCELED-已取消',
+    pay_status   VARCHAR(20)   NOT NULL DEFAULT 'UNPAID' COMMENT '支付状态：UNPAID-待支付 PAID-已支付 CLOSED-已关闭',
+    pay_no       VARCHAR(64)   NULL COMMENT '最近一次支付单号',
+    pay_channel  VARCHAR(20)   NULL COMMENT '支付通道',
+    paid_time    DATETIME      NULL COMMENT '支付成功时间',
+    expire_time  DATETIME      NULL COMMENT '支付截止时间',
     create_time  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     deleted      TINYINT       NOT NULL DEFAULT 0 COMMENT '逻辑删除',
@@ -67,17 +72,17 @@ CREATE TABLE IF NOT EXISTS dining_order_item (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '订单明细表';
 
 -- 4. 补齐 9-12 号档口（已存在则跳过）
-INSERT INTO canteen_stall (id, name, window_no, location, category, manager_name, manager_phone, description, status)
-SELECT 9, '煲仔饭', '09', '一楼北侧', '煲仔', '梁伯贤', '18157733333', '砂锅现煲，底部带锅巴', 1
+INSERT INTO canteen_stall (id, name, window_no, area, floor, location, category, manager_name, manager_phone, description, status)
+SELECT 9, '煲仔饭', 'N103', 'north', 1, '北侧', '煲仔', '梁伯贤', '18157733333', '砂锅现煲，底部带锅巴', 1
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM canteen_stall WHERE id = 9);
-INSERT INTO canteen_stall (id, name, window_no, location, category, manager_name, manager_phone, description, status)
-SELECT 10, '东北饺子', '10', '二楼北侧', '饺子', '赵桂芳', '15375850760', '现包现煮，十余种馅可选', 1
+INSERT INTO canteen_stall (id, name, window_no, area, floor, location, category, manager_name, manager_phone, description, status)
+SELECT 10, '东北饺子', 'N104', 'north', 1, '北侧', '饺子', '赵桂芳', '15375850760', '现包现煮，十余种馅可选', 1
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM canteen_stall WHERE id = 10);
-INSERT INTO canteen_stall (id, name, window_no, location, category, manager_name, manager_phone, description, status)
-SELECT 11, '自选快餐', '11', '一楼南侧', '快餐', '孙立军', '15627155292', '二十余种热菜自选，米饭免费加', 1
+INSERT INTO canteen_stall (id, name, window_no, area, floor, location, category, manager_name, manager_phone, description, status)
+SELECT 11, '自选快餐', 'N105', 'north', 1, '南侧', '快餐', '孙立军', '15627155292', '二十余种热菜自选，米饭免费加', 1
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM canteen_stall WHERE id = 11);
-INSERT INTO canteen_stall (id, name, window_no, location, category, manager_name, manager_phone, description, status)
-SELECT 12, '铁板烧饭', '12', '三楼北侧', '铁板', '吴俊杰', '15831465041', '铁板现煎，上桌滋滋响', 1
+INSERT INTO canteen_stall (id, name, window_no, area, floor, location, category, manager_name, manager_phone, description, status)
+SELECT 12, '铁板烧饭', 'N106', 'north', 1, '北侧', '铁板', '吴俊杰', '15831465041', '铁板现煎，上桌滋滋响', 1
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM canteen_stall WHERE id = 12);
 
 -- 5. 补齐 9-12 号档口的菜品（按名称去重，可重复执行）

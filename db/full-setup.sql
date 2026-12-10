@@ -4,11 +4,12 @@
 --
 -- 本文件由 scripts/build-full-sql.py 自动生成，请勿手工修改。
 -- 可重复执行：会把库重置为初始状态（评价表等会先清空再灌入）。
+-- 包含：建表 + 业务数据 + 商家账号 + 图片素材路径（头像 / logo / 档口封面）。
 
 SET NAMES utf8mb4;
 
 -- ============================================================
--- 一、建库建表（来源：db/schema.sql）
+-- 一、建库建表（来源：schema.sql）
 -- ============================================================
 
 -- 校园食堂菜品反馈评价系统 - 数据库结构
@@ -345,7 +346,7 @@ CREATE TABLE IF NOT EXISTS pay_record (
     amount      DECIMAL(10, 2) NOT NULL COMMENT '支付金额',
     status      VARCHAR(20)   NOT NULL DEFAULT 'CREATED' COMMENT 'CREATED-待支付 PAID-已支付 CLOSED-已关闭',
     trade_no    VARCHAR(64)   NULL COMMENT '支付平台交易号',
-    pay_url     VARCHAR(1000) NULL COMMENT '支付跳转地址或二维码内容',
+    pay_url     VARCHAR(4000) NULL COMMENT '支付跳转地址或二维码内容（支付宝沙箱收银台 URL 含签名，需足够长）',
     raw_notify  TEXT          NULL COMMENT '回调原始报文，排障用',
     paid_time   DATETIME      NULL COMMENT '支付成功时间',
     create_time DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -357,7 +358,7 @@ CREATE TABLE IF NOT EXISTS pay_record (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '支付流水表';
 
 -- ============================================================
--- 二、初始业务数据（档口 / 菜品 / 评价 / 用户 / 收藏 / 留言 / 登录日志）（来源：db/init-data.sql）
+-- 二、初始业务数据（档口 / 菜品 / 评价 / 用户 / 收藏 / 留言 / 登录日志）（来源：init-data.sql）
 -- ============================================================
 USE canteen_feedback;
 
@@ -1610,7 +1611,7 @@ INSERT INTO login_log (username, real_name, role, ip, status, login_time) VALUES
 ('student58', '潘杰', 'STUDENT', '10.18.101.100', 1, '2026-10-21 17:18:09');
 
 -- ============================================================
--- 三、首页轮播广告（来源：db/banner-init.sql）
+-- 三、首页轮播广告（来源：banner-init.sql）
 -- ============================================================
 USE canteen_feedback;
 
@@ -1648,7 +1649,7 @@ INSERT INTO sys_banner (id, stall_id, title, subtitle, image, bg_color, emoji, l
 (8, NULL, '欢迎使用食堂菜品反馈评价系统', '打分、评价、留言，你的每一条反馈我们都会认真对待', '/dishes/banner-welcome.jpg', '#ff7a1a', '🍽️', '/feedbacks', 8, 1);
 
 -- ============================================================
--- 四、预约订餐表与档口扩展字段（来源：db/patch-order.sql）
+-- 四、预约订餐表与档口扩展字段（来源：patch-order.sql）
 -- ============================================================
 USE canteen_feedback;
 
@@ -1805,7 +1806,7 @@ UPDATE dish SET featured = 1 WHERE name IN (
 );
 
 -- ============================================================
--- 五、智能客服知识库与问答日志（来源：db/patch-chat.sql）
+-- 五、智能客服知识库与问答日志（来源：patch-chat.sql）
 -- ============================================================
 USE canteen_feedback;
 
@@ -1926,7 +1927,7 @@ WHERE NOT EXISTS (
 );
 
 -- ============================================================
--- 六、菜品配图路径（来源：db/patch-dish-images.sql）
+-- 六、菜品配图路径（来源：patch-dish-images.sql）
 -- ============================================================
 USE canteen_feedback;
 
@@ -1937,10 +1938,10 @@ WHERE deleted = 0
   AND (image IS NULL OR image = '');
 
 -- ============================================================
--- 七、商家账号与图片素材路径回填（等价于 db/seed-merchant-and-assets.sql，幂等）
---     重置数据库后缺这一步，档口封面只剩色块占位、商家账号 100012 登不上
+-- 七、商家账号与图片素材路径回填（来源：seed-merchant-and-assets.sql）
 -- ============================================================
 USE canteen_feedback;
+
 -- ============================================================
 -- 商家账号 + 图片素材路径回填（独立可执行，幂等）
 --
@@ -2016,3 +2017,4 @@ UPDATE canteen_stall
 SET cover_image = CONCAT('/ui/stall/stall-', id, '.jpg')
 WHERE id BETWEEN 1 AND 20
   AND (cover_image IS NULL OR cover_image = '');
+
