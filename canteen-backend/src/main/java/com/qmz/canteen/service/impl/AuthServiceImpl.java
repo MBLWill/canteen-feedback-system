@@ -56,10 +56,11 @@ public class AuthServiceImpl implements AuthService {
 
         if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             loginLogService.record(request.getUsername(), null, ip, false);
-            throw new BusinessException("账号或密码错误");
+            // 凭据错误属于参数问题，不该按 500「服务端故障」返回，否则前端与监控都会误判
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "账号或密码错误");
         }
         if (Integer.valueOf(0).equals(user.getStatus())) {
-            throw new BusinessException("账号已被禁用，请联系管理员");
+            throw new BusinessException(ResultCode.FORBIDDEN.getCode(), "账号已被禁用，请联系管理员");
         }
 
         LoginUser loginUser = new LoginUser();

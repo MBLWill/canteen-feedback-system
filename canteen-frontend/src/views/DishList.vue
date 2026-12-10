@@ -124,7 +124,7 @@
                 <!-- 左：档口窗口信息 -->
                 <div class="stall-window" @click="selectStall(st)">
                   <div class="stall-cover" :style="{ background: coverGradient(st.category) }">
-                    <img v-if="st.coverImage" :src="st.coverImage" :alt="st.name" loading="lazy" @error="$event.target.style.display='none'">
+                    <img v-if="stallCover(st)" :src="stallCover(st)" :alt="st.name" loading="lazy" @error="$event.target.style.display='none'">
                     <span v-else class="stall-initial">{{ (st.name || st.windowNo || '档').slice(0, 1) }}</span>
                     <span class="stall-window-badge">{{ st.windowNo }} 号窗口</span>
                   </div>
@@ -221,42 +221,65 @@
             </div>
 
             <div class="lucky-box" :class="{ 'is-spinning': luckySpinning }">
-              <!-- 抽中结果 -->
-              <template v-if="luckyStall">
-                <div class="lucky-stall" @click="selectStall(luckyStall)">
-                  <span class="lucky-stall-tag">抽中的档口</span>
-                  <div class="lucky-stall-name">{{ luckyStall.name }}</div>
-                  <div class="lucky-stall-meta">
-                    {{ stallZoneText(luckyStall) }} · {{ luckyStall.windowNo }} 号窗口 · 月售 {{ luckyStall.salesCount || 0 }}
-                  </div>
-                </div>
-                <div class="lucky-dishes">
-                  <div
-                    v-for="d in (luckyStall.topDishes || []).slice(0, 3)"
-                    :key="d.id"
-                    class="lucky-dish"
-                    @click="goDishDetail(d)"
-                  >
-                    <div class="lucky-cover" :style="{ background: coverGradient(d.category) }">
-                      <img v-if="d.image" :src="d.image" :alt="d.name" loading="lazy" @error="$event.target.style.display='none'">
-                      <span v-else class="lucky-initial">{{ (d.name || '菜').slice(0, 1) }}</span>
+              <!-- 内容区：空态与抽中态共用同一块高度，点「抽一抽」时卡片不会跳 -->
+              <div class="lucky-figure">
+                <!-- 抽中结果 -->
+                <template v-if="luckyStall">
+                  <div class="lucky-stall" @click="selectStall(luckyStall)">
+                    <span class="lucky-stall-tag">抽中的档口</span>
+                    <div class="lucky-stall-name">{{ luckyStall.name }}</div>
+                    <div class="lucky-stall-meta">
+                      {{ stallZoneText(luckyStall) }} · {{ luckyStall.windowNo }} 号窗口 · 月售 {{ luckyStall.salesCount || 0 }}
                     </div>
-                    <div class="lucky-dish-body">
-                      <div class="lucky-dish-name">{{ d.name }}</div>
-                      <div class="lucky-dish-foot">
-                        <span class="lucky-dish-price">¥{{ priceText(d.price) }}</span>
-                        <span v-if="d.avgRating" class="lucky-dish-rating">★ {{ Number(d.avgRating).toFixed(1) }}</span>
+                  </div>
+                  <div class="lucky-dishes">
+                    <div
+                      v-for="d in (luckyStall.topDishes || []).slice(0, 3)"
+                      :key="d.id"
+                      class="lucky-dish"
+                      @click="goDishDetail(d)"
+                    >
+                      <div class="lucky-cover" :style="{ background: coverGradient(d.category) }">
+                        <img v-if="d.image" :src="d.image" :alt="d.name" loading="lazy" @error="$event.target.style.display='none'">
+                        <span v-else class="lucky-initial">{{ (d.name || '菜').slice(0, 1) }}</span>
+                      </div>
+                      <div class="lucky-dish-body">
+                        <div class="lucky-dish-name">{{ d.name }}</div>
+                        <div class="lucky-dish-foot">
+                          <span class="lucky-dish-price">¥{{ priceText(d.price) }}</span>
+                          <span v-if="d.avgRating" class="lucky-dish-rating">★ {{ Number(d.avgRating).toFixed(1) }}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div v-if="!(luckyStall.topDishes && luckyStall.topDishes.length)" class="side-empty">该档口暂无在售菜品</div>
+                  </div>
+                </template>
+
+                <!-- 空态占位：结构与抽中态完全一致但不可见，只用来把容器撑到抽中态的高度 -->
+                <div v-else class="lucky-skeleton" aria-hidden="true">
+                  <div class="lucky-stall">
+                    <span class="lucky-stall-tag">抽中的档口</span>
+                    <div class="lucky-stall-name">档口名称</div>
+                    <div class="lucky-stall-meta">南区 · 000 号窗口 · 月售 0000</div>
+                  </div>
+                  <div class="lucky-dishes">
+                    <div v-for="i in 3" :key="i" class="lucky-dish">
+                      <div class="lucky-cover"></div>
+                      <div class="lucky-dish-body">
+                        <div class="lucky-dish-name">菜品名称</div>
+                        <div class="lucky-dish-foot">
+                          <span class="lucky-dish-price">¥00.00</span>
+                        </div>
                       </div>
                     </div>
                   </div>
-                  <div v-if="!(luckyStall.topDishes && luckyStall.topDishes.length)" class="side-empty">该档口暂无在售菜品</div>
                 </div>
-              </template>
 
-              <!-- 空态 -->
-              <div v-else class="lucky-empty">
-                <div class="lucky-empty-icon"><el-icon><MagicStick /></el-icon></div>
-                <div class="lucky-empty-text">今天吃什么？<br>点一下，随机抽一个档口</div>
+                <!-- 空态文案：盖在占位区正中 -->
+                <div v-if="!luckyStall" class="lucky-empty">
+                  <div class="lucky-empty-icon"><el-icon><MagicStick /></el-icon></div>
+                  <div class="lucky-empty-text">今天吃什么？<br>点一下，随机抽一个档口</div>
+                </div>
               </div>
 
               <!-- 抽奖按钮 -->
@@ -342,6 +365,12 @@ const stallPageSize = ref(STALL_PAGE_MIN)
 
 // 菜品列表每页固定 4 行，每行条数按实际列数动态计算
 const DISH_ROWS = 4
+
+// 档口封面：优先 cover_image，管理员没配封面时退回该档口招牌菜的实拍图，
+// 两者都没有才显示「色块 + 首字」占位（与 StallList 的兜底规则保持一致）
+function stallCover(stall) {
+  return stall.coverImage || stall.signatureDishes?.find(d => d.image)?.image || ''
+}
 
 const query = reactive({
   current: 1,
@@ -1409,6 +1438,24 @@ onUnmounted(() => {
   gap: 12px;
 }
 
+/* 空态与抽中态共用的内容区：高度由内部内容撑开，两种状态必须一致，
+   否则点「抽一抽」时整个右侧卡片会上下跳。 */
+.lucky-figure {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 空态占位：结构与抽中态一样，仅不可见，用来锁住内容区高度 */
+.lucky-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .lucky-stall {
   padding: 12px 14px;
   border-radius: 14px;
@@ -1446,6 +1493,9 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  /* 3 行菜品的高度（含 2 处 2px 间距）：抽中档口菜品不足 3 道时也占满，
+     保证「抽中态」自身高度恒定 */
+  min-height: 160px;
 }
 
 .lucky-dish {
@@ -1523,8 +1573,15 @@ onUnmounted(() => {
   color: var(--text-3);
 }
 
+/* 空态文案：绝对定位居中的覆盖层，不参与高度计算，避免把内容区撑高/压扁 */
 .lucky-empty {
-  padding: 10px 0 6px;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 6px;
   text-align: center;
 }
 

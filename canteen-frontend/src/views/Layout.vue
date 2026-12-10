@@ -163,7 +163,13 @@
           <el-dropdown trigger="click" @command="handleCommand">
             <div class="user-chip">
               <div class="avatar" :class="{ 'avatar--logo': userStore.isMerchant }">
-                <img v-if="userStore.userInfo?.avatar" :src="userStore.userInfo.avatar" class="avatar-img" />
+                <img
+                  v-if="showAvatarImage"
+                  :src="userStore.userInfo.avatar"
+                  class="avatar-img"
+                  alt=""
+                  @error="avatarLoadFailed = true"
+                />
                 <template v-else>{{ avatarText }}</template>
               </div>
               <span class="nickname">{{ userStore.nickname }}</span>
@@ -206,7 +212,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { useUserStore } from '@/store/user'
@@ -362,10 +368,19 @@ async function goCustomerService() {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   loadUnread()
   // 客服页进入会话/全部已读后广播，铃铛立刻刷新
   window.addEventListener('cs:unread-changed', loadUnread)
+  // 顶栏头像 / 昵称 / 余额都取自登录时写进本地缓存的 userInfo，
+  // 缓存不会自己更新（比如管理员后来补齐了头像），进主框架时静默同步一次最新资料
+  if (userStore.isLogin) {
+    try {
+      await userStore.fetchProfile()
+    } catch {
+      // 拉取失败就继续用缓存，不打断正常使用
+    }
+  }
 })
 
 onBeforeUnmount(() => {
@@ -420,6 +435,11 @@ const currentTitle = computed(() => route.meta.title || '')
 const cacheKey = computed(() => (userStore.userId || 'guest') + ':' + route.path)
 
 const avatarText = computed(() => (userStore.nickname || 'U').trim().slice(0, 1).toUpperCase())
+
+// 头像图片加载失败（文件被删/路径失效）时退回首字占位，避免显示裂图
+const avatarLoadFailed = ref(false)
+const showAvatarImage = computed(() => !avatarLoadFailed.value && !!userStore.userInfo?.avatar)
+watch(() => userStore.userInfo?.avatar, () => { avatarLoadFailed.value = false })
 
 const roleDotClass = computed(() => {
   if (userStore.isAdmin) return 'is-admin'

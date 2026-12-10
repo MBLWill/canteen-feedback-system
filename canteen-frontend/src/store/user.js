@@ -4,10 +4,26 @@ import { getToken, setToken, clearToken } from '@/api/request'
 
 const USER_KEY = 'canteen_user'
 
+/**
+ * 读取本地缓存的登录用户。
+ * 缓存可能被写坏（写入过程中断、旧版本格式变更、用户手动改动等），
+ * 直接在 state 初始化里 JSON.parse 会抛错，导致 Pinia 初始化失败 → 整站白屏。
+ * 这里做兜底：解析失败就清掉脏数据并当作未登录处理。
+ */
+function readSavedUser() {
+  try {
+    const raw = localStorage.getItem(USER_KEY)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    localStorage.removeItem(USER_KEY)
+    return null
+  }
+}
+
 export const useUserStore = defineStore('user', {
   state: () => ({
     token: getToken(),
-    userInfo: JSON.parse(localStorage.getItem(USER_KEY) || 'null')
+    userInfo: readSavedUser()
   }),
 
   getters: {
